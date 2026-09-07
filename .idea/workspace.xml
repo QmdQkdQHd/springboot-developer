@@ -4,11 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="11398f8b-64cb-4394-88a6-dd744fc8c3f5" name="변경" comment="Merge and resolve conflict in gradle.xml">
-      <change afterPath="$PROJECT_DIR$/src/main/java/me/scpark/springbootdeveloper/controller/HelloWorldController.java" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/main/java/me/scpark/springbootdeveloper/controller/Student.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/main/java/me/scpack/springdeveloper/SpringBootDeveloperApplication.java" beforeDir="false" afterPath="$PROJECT_DIR$/src/main/java/me/scpark/springbootdeveloper/SpringBootDeveloperApplication.java" afterDir="false" />
-    </list>
+    <list default="true" id="11398f8b-64cb-4394-88a6-dd744fc8c3f5" name="변경" comment="Merge and resolve conflict in gradle.xml" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
