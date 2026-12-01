@@ -1,4 +1,3 @@
-INSERT INTO member (id, name) VALUES (1, '이름1');
-INSERT INTO member (id, name) VALUES (2, '이름2');
-INSERT INTO member (id, name) VALUES (3, '이름3');
-ALTER TABLE member ALTER COLUMN id RESTART WITH (SELECT NVL(MAX(id), 0) + 1 FROM member);
+INSERT INTO article (title, content) VALUES ('첫 글', '블로그 실습을 시작합니다.');
+INSERT INTO article (title, content) VALUES ('두 번째 글', '오늘의 실습 기록입니다.');
+INSERT INTO article (title, content) VALUES ('세 번째 글', '이 글을 수정해 보세요.');
