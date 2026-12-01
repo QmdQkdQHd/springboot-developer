@@ -1,0 +1,48 @@
+name: Blog API assignment check
+
+on:
+  push:
+    branches: [verification/blog-api-crud-3266fcc]
+
+permissions:
+  contents: read
+
+jobs:
+  blog-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Build the chapter 6 application
+        working-directory: practice
+        run: bash gradlew --no-daemon --console=plain bootJar
+      - name: Exercise five HTTP endpoints with Postman Newman
+        shell: bash
+        run: |
+          jar=$(find practice/build/libs -maxdepth 1 -name '*.jar' ! -name '*-plain.jar' -print -quit)
+          java -jar "$jar" --server.address=127.0.0.1 --server.port=18746 > "$RUNNER_TEMP/blog-api.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          curl --noproxy '*' --fail --silent --show-error --retry 30 --retry-all-errors --retry-delay 2 --output /dev/null http://127.0.0.1:18746/api/articles || { cat "$RUNNER_TEMP/blog-api.log"; exit 1; }
+          npx --yes --package=newman@6.2.1 newman run verification/blog-api.postman_collection.json
+      - name: Run all five JUnit tests
+        working-directory: practice
+        run: bash gradlew --no-daemon --console=plain test --tests me.scpark.springbootdeveloper.controller.BlogApiControllerTest
+      - name: Verify the five individual JUnit results
+        shell: python
+        run: |
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          result = Path("practice/build/test-results/test/TEST-me.scpark.springbootdeveloper.controller.BlogApiControllerTest.xml")
+          root = ET.parse(result).getroot()
+          cases = root.findall("testcase")
+          assert len(cases) == 5, len(cases)
+          for case in cases:
+              assert not any(case.find(tag) is not None for tag in ("failure", "error", "skipped")), case.attrib
+              print("PASS", case.get("name"))
