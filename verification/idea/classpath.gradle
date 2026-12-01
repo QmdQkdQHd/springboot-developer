@@ -1,0 +1,9 @@
+gradle.projectsEvaluated {
+    rootProject.tasks.register("prepareIdeaTestClasspath") {
+        dependsOn rootProject.tasks.named("testClasses")
+        doLast {
+            def output = new File(System.getenv("RUNNER_TEMP"), "junit-libraries.txt")
+            output.text = rootProject.configurations.testRuntimeClasspath.files.collect { it.absolutePath }.join("\n")
+        }
+    }
+}

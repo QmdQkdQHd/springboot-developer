@@ -1,0 +1,74 @@
+name: IntelliJ test window
+
+on:
+  push:
+    branches: [verification/blog-api-crud-3266fcc]
+    paths:
+      - '.github/workflows/blog-api-idea.yml'
+      - 'verification/idea/**'
+
+permissions:
+  contents: read
+
+jobs:
+  idea:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare project classes and test dependencies
+        working-directory: practice
+        run: bash gradlew --no-daemon -I ../verification/idea/classpath.gradle prepareIdeaTestClasspath
+      - name: Install the desktop and IntelliJ IDEA Community
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install --no-install-recommends xvfb xdotool wmctrl openbox imagemagick tesseract-ocr fonts-noto-cjk
+          curl -fsSL --retry 3 https://download.jetbrains.com/idea/ideaIC-2024.3.5.tar.gz -o "$RUNNER_TEMP/idea.tgz"
+          echo "8a287528d830e6cdec2ded13c974c39a35b7555243c22d8b83113c96c26630aa  $RUNNER_TEMP/idea.tgz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/idea"
+          tar xzf "$RUNNER_TEMP/idea.tgz" -C "$RUNNER_TEMP/idea" --strip-components=1
+      - name: Run the class in IntelliJ and capture its Run window
+        env:
+          DISPLAY: ':89'
+        run: |
+          python3 verification/idea/project.py
+          Xvfb :89 -screen 0 1560x980x24 -ac > "$RUNNER_TEMP/xvfb.log" 2>&1 &
+          for n in {1..15}; do xdpyinfo >/dev/null 2>&1 && break; sleep 1; done
+          openbox > "$RUNNER_TEMP/openbox.log" 2>&1 &
+          vm="$RUNNER_TEMP/gui.vmoptions"
+          cp "$RUNNER_TEMP/idea/bin/idea64.vmoptions" "$vm"
+          cat >> "$vm" <<EOF
+          -Didea.config.path=$RUNNER_TEMP/idea-config
+          -Didea.system.path=$RUNNER_TEMP/idea-system
+          -Didea.log.path=$RUNNER_TEMP/idea-log
+          -Didea.trust.all.projects=true
+          -Dide.show.tips.on.startup.default.value=false
+          -Dide.no.platform.update=true
+          -Didea.auto.reload.plugins=false
+          EOF
+          export IDEA_VM_OPTIONS="$vm"
+          "$RUNNER_TEMP/idea/bin/idea.sh" "$RUNNER_TEMP/Blog-API" > "$RUNNER_TEMP/idea-start.log" 2>&1 &
+          python3 verification/idea/capture.py
+      - name: Inspect the desktop capture
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/idea-screen.png" ]; then
+            convert "$RUNNER_TEMP/idea-screen.png" -resize 1120x -quality 70 "$RUNNER_TEMP/preview.jpg"
+            python3 -c 'import base64,os,pathlib; p=pathlib.Path(os.environ["RUNNER_TEMP"])/"preview.jpg"; print("IDE_PREVIEW=" + base64.b64encode(p.read_bytes()).decode())'
+          fi
+          if [ ! -f idea-evidence/IntelliJ_Run.png ] && [ -f "$RUNNER_TEMP/idea-log/idea.log" ]; then
+            tail -45 "$RUNNER_TEMP/idea-log/idea.log" | cut -c1-360
+          fi
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: IntelliJ-Run
+          path: idea-evidence/IntelliJ_Run.png
+          if-no-files-found: error
+          retention-days: 30
