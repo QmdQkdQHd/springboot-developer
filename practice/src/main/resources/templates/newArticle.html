@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>글 편집</title></head>
+<body>
+<main>
+  <h1 th:text="${article.id == null ? '새 글 쓰기' : '글 수정'}"></h1>
+  <form id="article-form"
+        th:attr="data-id=${article.id},data-api=@{/api/articles},data-list=@{/articles}">
+    <label>제목 <input name="title" th:value="${article.title}" maxlength="255" required></label>
+    <label>본문 <textarea name="content" th:text="${article.content}" required></textarea></label>
+    <button type="submit">저장</button>
+    <a th:href="@{/articles}">취소</a>
+  </form>
+  <p id="error" role="alert"></p>
+</main>
+<script defer th:src="@{/js/article.js}"></script>
+</body>
+</html>

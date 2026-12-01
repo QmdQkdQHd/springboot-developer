@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>타임리프 연습</title></head>
+<body>
+<h1 th:text="${person.name}">이름</h1>
+<p th:text="|${person.age}세 · ${today}|"></p>
+<ul><li th:each="hobby : ${person.hobbies}" th:text="${hobby}"></li></ul>
+</body>
+</html>

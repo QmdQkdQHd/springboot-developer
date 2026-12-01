@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>글 목록</title></head>
+<body>
+<main>
+  <h1>글 목록</h1>
+  <a th:href="@{/new-article}">새 글 쓰기</a>
+  <p th:if="${#lists.isEmpty(articles)}">아직 작성한 글이 없습니다.</p>
+  <ul>
+    <li th:each="article : ${articles}">
+      <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}"></a>
+    </li>
+  </ul>
+</main>
+</body>
+</html>
