@@ -1,5 +1,7 @@
 async function request(url, method, body) {
-    const headers = {};
+    const token = document.querySelector('meta[name="_csrf"]').content;
+    const headerName = document.querySelector('meta[name="_csrf_header"]').content;
+    const headers = { [headerName]: token };
     if (body !== undefined) headers["Content-Type"] = "application/json";
 
     const response = await fetch(url, {

@@ -1,5 +1,7 @@
 package me.scpark.springbootdeveloper.controller;
 
+import org.springframework.security.test.context.support.WithMockUser;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import me.scpark.springbootdeveloper.dto.*;
 import org.junit.jupiter.api.Test;
@@ -13,6 +15,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest(properties = "spring.sql.init.mode=never")
+@WithMockUser
 @AutoConfigureMockMvc
 @Transactional
 class BlogApiControllerTest {
@@ -21,7 +24,7 @@ class BlogApiControllerTest {
 
     @Test
     void createsReadsUpdatesAndDeletesAnArticle() throws Exception {
-        var saved = mvc.perform(post("/api/articles")
+        var saved = mvc.perform(post("/api/articles").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsBytes(new AddArticleRequest("제목", "본문"))))
                 .andExpect(status().isCreated())
@@ -33,12 +36,12 @@ class BlogApiControllerTest {
                 .andExpect(jsonPath("$[0].id").value(id));
         mvc.perform(get("/api/articles/{id}", id)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.content").value("본문"));
-        mvc.perform(put("/api/articles/{id}", id)
+        mvc.perform(put("/api/articles/{id}", id).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsBytes(new UpdateArticleRequest("수정", "새 본문"))))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.title").value("수정"));
         mvc.perform(get("/api/articles/{id}", id)).andExpect(jsonPath("$.content").value("새 본문"));
-        mvc.perform(delete("/api/articles/{id}", id)).andExpect(status().isOk());
+        mvc.perform(delete("/api/articles/{id}", id).with(csrf())).andExpect(status().isOk());
         mvc.perform(get("/api/articles/{id}", id)).andExpect(status().isNotFound());
     }
 }

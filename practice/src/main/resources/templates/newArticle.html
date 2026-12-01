@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><title>글 편집</title></head>
+<head><meta charset="utf-8"><title>글 편집</title>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
 <body>
 <main>
   <h1 th:text="${article.id == null ? '새 글 쓰기' : '글 수정'}"></h1>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><title>회원가입</title></head>
+<body>
+<main>
+  <h1>회원가입</h1>
+  <p th:if="${error}" th:text="${error}" role="alert"></p>
+  <form th:action="@{/user}" method="post">
+    <label>이메일 <input type="email" name="email" maxlength="254" autocomplete="username" required></label>
+    <label>비밀번호 <input type="password" name="password" autocomplete="new-password" required></label>
+    <button type="submit">가입</button>
+  </form>
+  <a th:href="@{/login}">로그인으로 돌아가기</a>
+</main>
+</body>
+</html>

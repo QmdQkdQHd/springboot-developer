@@ -11,6 +11,9 @@
       <a th:href="@{/articles/{id}(id=${article.id})}" th:text="${article.title}"></a>
     </li>
   </ul>
+  <form th:action="@{/logout}" method="post">
+    <button type="submit">로그아웃</button>
+  </form>
 </main>
 </body>
 </html>

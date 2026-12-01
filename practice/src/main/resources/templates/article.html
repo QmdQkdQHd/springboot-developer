@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="ko" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><title th:text="${article.title}">글 상세</title></head>
+<head><meta charset="utf-8"><title th:text="${article.title}">글 상세</title>
+<meta name="_csrf" th:content="${_csrf.token}">
+<meta name="_csrf_header" th:content="${_csrf.headerName}">
+</head>
 <body>
 <main>
   <a th:href="@{/articles}">목록</a>
